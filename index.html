@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ford Luxury Zing - Mobile App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@200;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    
+    <style>
+        :root { --ford-dark: #001d44; --ford-gold: #c5a059; }
+        body { font-family: 'Prompt', sans-serif; background-color: #f0f2f5; padding: 10px; padding-bottom: 80px; }
+        
+        /* Container หลัก */
+        #quotation-area { 
+            background: #ffffff; 
+            max-width: 950px; 
+            margin: auto; 
+            border: 1px solid #ddd; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            position: relative; 
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .top-bar { height: 6px; background: linear-gradient(90deg, var(--ford-dark), var(--ford-gold)); }
+        
+        .header-content { padding: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .brand-title { color: var(--ford-dark); font-weight: 600; border-left: 5px solid var(--ford-gold); padding-left: 15px; line-height: 1; }
+        
+        .seller-badge { background: var(--ford-dark); color: white; padding: 10px 15px; border-radius: 8px; text-align: right; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        .section-header { 
+            background: #f1f4f9; 
+            border-left: 4px solid var(--ford-dark); 
+            color: var(--ford-dark); 
+            padding: 8px 15px; 
+            font-weight: 600; 
+            margin: 15px 25px 5px 25px; 
+            font-size: 0.95rem; 
+            border-radius: 0 4px 4px 0;
+        }
+
+        .form-label-custom { font-size: 0.85rem; color: #666; margin-bottom: 4px; }
+        .form-control-custom { 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            padding: 8px 12px; 
+            width: 100%; 
+            font-size: 0.95rem; /* ตัวหนังสือใหญ่ขึ้นสำหรับมือถือ */
+            background-color: #fff;
+        }
+        .form-control-custom:focus { border-color: var(--ford-gold); outline: none; box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.2); }
+        
+        .result-highlight { background-color: #f8faff !important; font-weight: bold; color: var(--ford-dark); border: 1px solid #cbd5e1; }
+        
+        .gift-grid { padding: 0 25px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; row-gap: 5px; }
+        .gift-item { border-bottom: 1px solid #f0f0f0; padding: 6px 0; display: flex; align-items: center; }
+        .gift-no { color: var(--ford-gold); font-weight: 600; margin-right: 10px; font-size: 0.8rem; min-width: 25px; }
+        .gift-input { border: none; width: 100%; font-size: 0.9rem; background: transparent; }
+        .gift-input:focus { outline: none; background: #fffdf5; }
+
+        /* Table Responsive Styles */
+        .table-responsive-custom { margin: 0 25px; border: 1px solid #eee; overflow-x: auto; border-radius: 6px; }
+        .premium-table { width: 100%; min-width: 500px; } /* บังคับความกว้างขั้นต่ำเพื่อให้เลื่อนได้บนมือถือ */
+        .premium-table th { background: var(--ford-dark); color: white; font-weight: 400; font-size: 0.8rem; padding: 12px; white-space: nowrap; }
+        .premium-table td { border: 1px solid #eee; padding: 10px; font-size: 0.9rem; }
+        
+        .summary-section { padding: 10px 25px; font-size: 0.9rem; }
+        .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #eee; }
+
+        .total-box { 
+            background: var(--ford-dark); 
+            color: white; 
+            margin: 20px 25px; 
+            padding: 20px; 
+            border-radius: 12px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 4px 10px rgba(0,29,68,0.2);
+        }
+        
+        /* ปุ่ม Save แบบลอย */
+        .btn-save-container {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 1000;
+            padding: 0 20px;
+        }
+        .btn-save { 
+            background: var(--ford-gold); 
+            color: white; 
+            border: none; 
+            padding: 12px 30px; 
+            border-radius: 50px; 
+            font-weight: 600; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        .btn-save:active { transform: scale(0.98); }
+
+        .footer-note { padding: 0 25px 30px 25px; font-size: 0.7rem; color: #888; }
+
+        /* Mobile Optimization */
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; align-items: flex-start; }
+            .seller-badge { width: 100%; text-align: left; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+            .gift-grid { grid-template-columns: 1fr; } /* ของแถมเรียงแถวเดียว */
+            .total-box { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .total-box .text-end { text-align: left !important; width: 100%; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px; }
+            .section-header { margin: 15px 15px 5px 15px; }
+            .gift-grid, .summary-section, .table-responsive-custom, .total-box, .header-content, .footer-note, .row.px-5 { padding-left: 15px !important; padding-right: 15px !important; margin-left: 0 !important; margin-right: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="btn-save-container">
+        <button class="btn-save" onclick="saveAsImage()">
+            <i class="bi bi-camera-fill me-2"></i> บันทึกใบเสนอราคา (รูปภาพ)
+        </button>
+    </div>
+
+    <div id="quotation-area">
+        <div class="top-bar"></div>
+        
+        <div class="header-content">
+            <div>
+                <h2 class="brand-title mb-0">FORD PERFORMANCE</h2>
+                <p class="text-muted small mb-0 mt-1">ใบเสนอราคาพิเศษ (Mobile App Edition)</p>
+            </div>
+            <div class="seller-badge">
+                <div>
+                    <div class="small opacity-75">ที่ปรึกษาการขาย</div>
+                    <div class="fw-bold">080-809-8996</div>
+                </div>
+                <div class="text-end">
+                    <div class="small"><i class="bi bi-line"></i> TBS6456</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">01 ข้อมูลรุ่นรถและราคา</div>
+        <div class="row px-5 g-3">
+            <div class="col-12">
+                <div class="form-label-custom">ชื่อลูกค้า</div>
+                <input type="text" class="form-control-custom" placeholder="ระบุชื่อลูกค้า">
+            </div>
+            <div class="col-12">
+                <div class="form-label-custom">เลือกรุ่นรถ Ford</div>
+                <select class="form-control-custom fw-bold text-primary" id="carModel" onchange="updatePrice()">
+                    <option value="0" data-price="0">-- แตะเพื่อเลือกรุ่นรถ --</option>
+                    <optgroup label="Ford Ranger">
+                        <option value="R_XL_STD_4x4" data-price="732000">Ranger Standard Cab XL 2.0 4x4 MT</option>
+                        <option value="R_XLS_DC" data-price="924000">Ranger Double Cab XLS 2.0 AT</option>
+                        <option value="R_SPORT_4x2" data-price="999000">Ranger Double Cab Sport 2.0 4x2</option>
+                        <option value="R_SPORT_4x4" data-price="1089000">Ranger Double Cab Sport 2.0 4x4</option>
+                        <option value="R_WILDTRAK_2_0" data-price="1094000">Ranger Wildtrak 2.0</option>
+                        <option value="R_WILDTRAK_V6" data-price="1534000">Ranger Wildtrak 3.0 V6</option>
+                        <option value="R_STORMTRAK_4x4" data-price="1429000">Ranger Stormtrak 2.0 4x4</option>
+                        <option value="R_RAPTOR_V6" data-price="1984000">Ranger Raptor 3.0 V6</option>
+                    </optgroup>
+                    <optgroup label="Ford Everest">
+                        <option value="E_SPORT" data-price="1527000">Everest 2.0 Sport</option>
+                        <option value="E_TITANIUM_4x2" data-price="1767000">Everest Titanium+ 4x2</option>
+                        <option value="E_TITANIUM_4x4" data-price="1917000">Everest Titanium+ 4x4</option>
+                        <option value="E_WILDTRAK" data-price="1942000">Everest Wildtrak</option>
+                        <option value="E_PLATINUM_V6" data-price="2284000">Everest Platinum 3.0 V6</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="col-6">
+                <div class="form-label-custom">ราคารถยนต์</div>
+                <input type="number" id="basePrice" class="form-control-custom" value="0" oninput="calculate()">
+            </div>
+            <div class="col-6">
+                <div class="form-label-custom">ตกแต่งเพิ่ม (+)</div>
+                <input type="number" id="accCost" class="form-control-custom" value="0" oninput="calculate()">
+            </div>
+            <div class="col-6">
+                <div class="form-label-custom">ส่วนลดเงินสด (-)</div>
+                <input type="number" id="cashDiscount" class="form-control-custom text-danger" value="0" oninput="calculate()">
+            </div>
+            <div class="col-6">
+                <div class="form-label-custom">รวมราคาสุทธิ</div>
+                <div id="netPrice" class="fw-bold fs-5 text-dark" style="padding-top: 5px;">0.00</div>
+            </div>
+        </div>
+
+        <div class="section-header">02 เงื่อนไขการเช่าซื้อ</div>
+        <div class="row px-5 g-3">
+            <div class="col-4">
+                <div class="form-label-custom">ดาวน์ (%)</div>
+                <input type="number" id="downPercent" class="form-control-custom" value="25" oninput="calculate('percent')">
+            </div>
+            <div class="col-8">
+                <div class="form-label-custom">เงินดาวน์ (บาท)</div>
+                <input type="number" id="downAmount" class="form-control-custom" value="0" oninput="calculate('amount')">
+            </div>
+            <div class="col-12">
+                <div class="form-label-custom">ยอดจัดไฟแนนซ์</div>
+                <input type="text" id="financeAmt" class="form-control-custom result-highlight text-end" readonly>
+            </div>
+        </div>
+
+        <div class="section-header">03 ตารางค่างวด (เลื่อนเพื่อดู)</div>
+        <div class="table-responsive-custom">
+            <table class="premium-table mb-0 text-center">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">งวด</th>
+                        <th style="width: 20%;">48 (4ปี)</th>
+                        <th style="width: 20%;">60 (5ปี)</th>
+                        <th style="width: 20%;">72 (6ปี)</th>
+                        <th style="width: 20%;">84 (7ปี)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="small text-muted">
+                        <td>ด/บ (%)</td>
+                        <td><input type="number" id="int48" class="border-0 text-center w-100 p-0" value="2.19" oninput="calculate()"></td>
+                        <td><input type="number" id="int60" class="border-0 text-center w-100 p-0" value="2.39" oninput="calculate()"></td>
+                        <td><input type="number" id="int72" class="border-0 text-center w-100 p-0" value="2.79" oninput="calculate()"></td>
+                        <td><input type="number" id="int84" class="border-0 text-center w-100 p-0" value="3.29" oninput="calculate()"></td>
+                    </tr>
+                    <tr class="fw-bold" style="color: var(--ford-dark); font-size: 1rem;">
+                        <td class="small fw-normal text-muted">บาท/ด</td>
+                        <td id="m48">0</td><td id="m60">0</td><td id="m72">0</td><td id="m84">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-header">04 ของแถม / Accessories</div>
+        <div class="gift-grid">
+            <script>
+                const gifts = ["ประกันภัยชั้น 1", "พ.ร.บ. รถยนต์", "ฟิล์ม Ceramic รอบคัน", "กล้องบันทึกหน้า-หลัง", "พรมปูพื้นเข้ารูป", "เคลือบแก้วเซรามิค", "บัตรน้ำมัน 2,000 บ.", "ชุดอุปกรณ์ฉุกเฉิน", "ฟรีค่าแรงเช็คระยะ 5 ปี", "กันสาดข้างแท้"];
+                for(let i=0; i<14; i++) {
+                    document.write(`<div class="gift-item"><span class="gift-no">${String(i+1).padStart(2, '0')}</span><input type="text" class="gift-input" value="${gifts[i]||''}" placeholder="ระบุของแถม..."></div>`);
+                }
+            </script>
+        </div>
+
+        <div class="section-header">05 สรุปวันรับรถ</div>
+        <div class="summary-section">
+            <div class="summary-row">
+                <span>1. เงินดาวน์</span>
+                <span id="sumDown" class="fw-bold">0.00</span>
+            </div>
+            <div class="summary-row">
+                <span>2. ค่าจดทะเบียน + พรบ.</span>
+                <input type="number" id="regFee" class="form-control form-control-sm text-end border-0 bg-transparent p-0" style="width:100px" value="6500" oninput="calculate()">
+            </div>
+            <div class="summary-row">
+                <span>3. มัดจำป้ายแดง (คืน)</span>
+                <input type="number" id="plateFee" class="form-control form-control-sm text-end border-0 bg-transparent p-0" style="width:100px" value="3000" oninput="calculate()">
+            </div>
+            <div class="summary-row">
+                <span>4. ค่างวดล่วงหน้า (1 งวด)</span>
+                <span id="sumFirstMonth" class="fw-bold text-primary">0.00</span>
+            </div>
+            <div class="summary-row">
+                <span>5. อุปกรณ์เพิ่มเติม/อื่นๆ</span>
+                <input type="number" id="extraAcc" class="form-control form-control-sm text-end border-0 bg-transparent p-0" style="width:100px" value="0" oninput="calculate()">
+            </div>
+            <div class="summary-row text-danger fw-bold">
+                <span>หัก ช่วยดาวน์ (Sub-Down)</span>
+                <input type="number" id="subDown" class="form-control form-control-sm text-end text-danger fw-bold border-0 bg-transparent p-0" style="width:100px" value="0" oninput="calculate()">
+            </div>
+            <div class="summary-row text-danger fw-bold">
+                <span>หัก เงินจอง</span>
+                <input type="number" id="booking" class="form-control form-control-sm text-end text-danger fw-bold border-0 bg-transparent p-0" style="width:100px" value="5000" oninput="calculate()">
+            </div>
+        </div>
+
+        <div class="total-box">
+            <div style="width: 100%;">
+                <select id="termSelect" class="form-select bg-transparent text-white border-white" onchange="calculate()">
+                    <option value="48" class="text-dark">รวมงวดแรก (48 งวด)</option>
+                    <option value="60" class="text-dark">รวมงวดแรก (60 งวด)</option>
+                    <option value="72" class="text-dark">รวมงวดแรก (72 งวด)</option>
+                    <option value="84" class="text-dark" selected>รวมงวดแรก (84 งวด)</option>
+                    <option value="0" class="text-dark">ไม่รวมงวดแรก (ขับฟรี)</option>
+                </select>
+                <div class="small opacity-75 mt-2">ยอดรวมจ่ายสุทธิวันรับรถ</div>
+            </div>
+            <div class="text-end">
+                <h2 class="mb-0 fw-bold" style="color: var(--ford-gold);">฿ <span id="grandTotal">0.00</span></h2>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <div class="row align-items-end">
+                <div class="col-12 mb-2"><strong>เงื่อนไขสำคัญ:</strong> ข้อมูลนี้เป็นการประมาณการเบื้องต้นเท่านั้น เงื่อนไขเป็นไปตามที่สถาบันการเงินกำหนด</div>
+                <div class="col-12 text-end">วันที่: <span id="docDate"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fNum = (n) => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+        const getV = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+        function updatePrice() {
+            const select = document.getElementById('carModel');
+            const price = select.options[select.selectedIndex].getAttribute('data-price');
+            document.getElementById('basePrice').value = price;
+            calculate();
+        }
+
+        function calculate(trigger) {
+            const basePrice = getV('basePrice');
+            const accCost = getV('accCost');
+            const cashDiscount = getV('cashDiscount');
+            
+            const netPrice = (basePrice + accCost) - cashDiscount;
+            document.getElementById('netPrice').innerText = fNum(netPrice > 0 ? netPrice : 0);
+
+            let downAmt = 0;
+            if (trigger === 'amount') {
+                downAmt = getV('downAmount');
+                document.getElementById('downPercent').value = netPrice > 0 ? ((downAmt / netPrice) * 100).toFixed(2) : 0;
+            } else {
+                downAmt = netPrice * (getV('downPercent') / 100);
+                document.getElementById('downAmount').value = downAmt.toFixed(0);
+            }
+            document.getElementById('sumDown').innerText = fNum(downAmt);
+
+            const finance = netPrice - downAmt;
+            document.getElementById('financeAmt').value = fNum(finance > 0 ? finance : 0);
+
+            const calc = (f, r, m) => f > 0 ? ((f * (r/100) * (m/12)) + f) / m : 0;
+            
+            const v48 = calc(finance, getV('int48'), 48);
+            const v60 = calc(finance, getV('int60'), 60);
+            const v72 = calc(finance, getV('int72'), 72);
+            const v84 = calc(finance, getV('int84'), 84);
+
+            document.getElementById('m48').innerText = fNum(v48);
+            document.getElementById('m60').innerText = fNum(v60);
+            document.getElementById('m72').innerText = fNum(v72);
+            document.getElementById('m84').innerText = fNum(v84);
+
+            const term = document.getElementById('termSelect').value;
+            let firstMonth = 0;
+            if(term == "48") firstMonth = v48;
+            else if(term == "60") firstMonth = v60;
+            else if(term == "72") firstMonth = v72;
+            else if(term == "84") firstMonth = v84;
+            else firstMonth = 0;
+            
+            document.getElementById('sumFirstMonth').innerText = fNum(firstMonth);
+
+            const totalInit = downAmt + getV('regFee') + getV('plateFee') + firstMonth + getV('extraAcc');
+            const finalNet = totalInit - getV('subDown') - getV('booking');
+
+            document.getElementById('grandTotal').innerText = fNum(finalNet > 0 ? finalNet : 0);
+            document.getElementById('docDate').innerText = new Date().toLocaleDateString('th-TH');
+        }
+
+        function saveAsImage() {
+            // ซ่อนปุ่มก่อนถ่ายรูป
+            const btn = document.querySelector('.btn-save-container');
+            btn.style.display = 'none';
+            
+            const area = document.getElementById('quotation-area');
+            
+            // ใช้ windowWidth: 1024 เพื่อบังคับให้รูปออกมาเหมือน Desktop แม้กดในมือถือ
+            html2canvas(area, { 
+                scale: 2, 
+                backgroundColor: "#ffffff",
+                windowWidth: 1024 
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Ford-Quote-${Date.now()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                
+                // แสดงปุ่มกลับมา
+                btn.style.display = 'flex';
+            });
+        }
+        
+        calculate();
+    </script>
+</body>
+</html>
